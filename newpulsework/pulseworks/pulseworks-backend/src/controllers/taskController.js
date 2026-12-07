@@ -5,6 +5,7 @@ const Team = require('../models/Team');
 const asyncHandler = require('../middleware/asyncHandler');
 const httpError = require('../utils/httpError');
 const pick = require('../utils/pick');
+const validateTaskFields = require('../validators/taskValidation');
 const { uploadImage, removeImageOrThrow, safeDeleteImage } = require('../utils/cloudinaryUpload');
 
 const FIELDS = ['title', 'description', 'assignedTo', 'priority', 'dueDate', 'status'];
@@ -80,10 +81,7 @@ exports.getTask = asyncHandler(async (req, res) => {
 exports.createTask = asyncHandler(async (req, res) => {
   const data = pick(req.body, FIELDS);
   if (data.status === 'done') data.status = 'Completed';
-  if (typeof data.title !== 'string' || data.title.trim().length < 3 || data.title.trim().length > 120) throw httpError(400, 'Title must be 3-120 characters');
-  if (typeof data.description !== 'string' || data.description.trim().length < 10 || data.description.trim().length > 1000) throw httpError(400, 'Description must be 10-1000 characters');
-  if (!['Low', 'Medium', 'High'].includes(data.priority)) throw httpError(400, 'Invalid priority');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(data.dueDate)) || String(data.dueDate) < new Date().toISOString().slice(0, 10)) throw httpError(400, 'Due date is required and cannot be in the past');
+  validateTaskFields(data);
   if (req.user.role !== 'admin' && data.assignedTo) throw httpError(403, 'Only admins can assign tasks');
   if (req.user.role !== 'admin') data.assignedTo = undefined;
   if (req.user.role === 'admin' && data.assignedTo === '') data.assignedTo = undefined;
@@ -115,6 +113,7 @@ exports.updateTask = asyncHandler(async (req, res) => {
   if (!isAdmin && !isCreator && !isAssignee) throw httpError(404, 'Task not found');
   const data = pick(req.body, FIELDS);
   if (data.status === 'done') data.status = 'Completed';
+  validateTaskFields(data, { partial: true });
   if (!isAdmin && req.body.assignedTo && req.body.assignedTo !== '') {
     throw httpError(403, 'Only admins can assign tasks');
   }
