@@ -5,11 +5,15 @@ const { protect } = require('../middleware/auth');
 const asyncHandler = require('../middleware/asyncHandler');
 const httpError = require('../utils/httpError');
 const { uploadImage, isCloudinaryConfigured } = require('../utils/cloudinaryUpload');
+const attachmentDisposition = require('../utils/attachmentDisposition');
 
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
-  fileFilter: (_req, file, cb) => cb(null, ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'].includes(file.mimetype)),
+  fileFilter: (_req, file, cb) => {
+    const supported = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'].includes(file.mimetype);
+    cb(supported ? null : httpError(400, 'Upload a PDF, PNG, JPG or WEBP file'), supported);
+  },
 });
 
 router.use(protect);
@@ -30,7 +34,13 @@ router.post('/', (req, res, next) => upload.single('file')(req, res, (err) => {
 }), asyncHandler(async (req, res) => {
   const cloudinaryConfigured = isCloudinaryConfigured();
   let stored;
-  if (cloudinaryConfigured) stored = await uploadImage(req.file.buffer, { folder: 'pulseworks/uploads', resource_type: 'auto' });
+  if (cloudinaryConfigured) {
+    stored = await uploadImage(req.file.buffer, {
+      folder: 'pulseworks/uploads',
+      resource_type: 'auto',
+      transformation: [],
+    });
+  }
   const file = await File.create({
     owner: req.user._id,
     originalName: req.file.originalname,
@@ -48,7 +58,7 @@ router.get('/:id/download', asyncHandler(async (req, res) => {
   if (!file) throw httpError(404, 'File not found');
   if (file.url) return res.redirect(file.url);
   res.setHeader('Content-Type', file.mimeType);
-  res.setHeader('Content-Disposition', `attachment; filename="${file.originalName}"`);
+  res.setHeader('Content-Disposition', attachmentDisposition(file.originalName));
   res.send(file.data);
 }));
 router.delete('/:id', asyncHandler(async (req, res) => {
