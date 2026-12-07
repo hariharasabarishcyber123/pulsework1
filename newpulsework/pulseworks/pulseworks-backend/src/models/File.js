@@ -7,7 +7,7 @@ const fileSchema = new mongoose.Schema({
   size: { type: Number, required: true },
   storage: { type: String, enum: ['cloudinary', 'local'], default: 'cloudinary' },
   publicId: { type: String },
-  url: { type: String, required: true },
+  url: { type: String, default: '', required: function requiredForCloudinary() { return this.storage === 'cloudinary'; } },
   data: { type: Buffer, select: false },
 }, { timestamps: true });
 

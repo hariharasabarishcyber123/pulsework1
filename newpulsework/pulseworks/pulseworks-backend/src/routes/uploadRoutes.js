@@ -28,17 +28,18 @@ router.post('/', (req, res, next) => upload.single('file')(req, res, (err) => {
   if (!validPdf && !validPng && !validJpeg && !validWebp) return next(httpError(400, 'Invalid file signature'));
   next();
 }), asyncHandler(async (req, res) => {
+  const cloudinaryConfigured = isCloudinaryConfigured();
   let stored;
-  if (isCloudinaryConfigured()) stored = await uploadImage(req.file.buffer, { folder: 'pulseworks/uploads', resource_type: 'auto' });
+  if (cloudinaryConfigured) stored = await uploadImage(req.file.buffer, { folder: 'pulseworks/uploads', resource_type: 'auto' });
   const file = await File.create({
     owner: req.user._id,
     originalName: req.file.originalname,
     mimeType: req.file.mimetype,
     size: req.file.size,
-    storage: isCloudinaryConfigured() ? 'cloudinary' : 'local',
+    storage: cloudinaryConfigured ? 'cloudinary' : 'local',
     publicId: stored?.publicId,
     url: stored?.url || '',
-    data: isCloudinaryConfigured() ? undefined : req.file.buffer,
+    data: cloudinaryConfigured ? undefined : req.file.buffer,
   });
   res.status(201).json({ success: true, data: file });
 }));

@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const mongoose = require('mongoose');
 const test = require('node:test');
 const Task = require('../src/models/Task');
+const File = require('../src/models/File');
 
 const createTask = (overrides = {}) => new Task({
   title: 'T'.repeat(120),
@@ -20,6 +21,28 @@ test('task model rejects values outside the shared title and description limits'
   const invalidTask = createTask({
     title: 'T'.repeat(121),
     description: 'D'.repeat(1001),
+  });
+
+  test('local files validate without a Cloudinary URL while Cloudinary files require one', () => {
+    const localFile = new File({
+      owner: new mongoose.Types.ObjectId(),
+      originalName: 'notes.pdf',
+      mimeType: 'application/pdf',
+      size: 12,
+      storage: 'local',
+      url: '',
+      data: Buffer.from('local file'),
+    });
+    const cloudinaryFile = new File({
+      owner: new mongoose.Types.ObjectId(),
+      originalName: 'notes.pdf',
+      mimeType: 'application/pdf',
+      size: 12,
+      storage: 'cloudinary',
+    });
+
+    assert.equal(localFile.validateSync(), undefined);
+    assert.ok(cloudinaryFile.validateSync().errors.url);
   });
   const validation = invalidTask.validateSync();
 
