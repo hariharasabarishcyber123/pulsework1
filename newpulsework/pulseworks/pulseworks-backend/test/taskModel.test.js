@@ -1,0 +1,29 @@
+const assert = require('node:assert/strict');
+const mongoose = require('mongoose');
+const test = require('node:test');
+const Task = require('../src/models/Task');
+
+const createTask = (overrides = {}) => new Task({
+  title: 'T'.repeat(120),
+  description: 'D'.repeat(1000),
+  creator: new mongoose.Types.ObjectId(),
+  team: new mongoose.Types.ObjectId(),
+  dueDate: '2026-12-31',
+  ...overrides,
+});
+
+test('task model accepts the controller and AI length limits', () => {
+  assert.equal(createTask().validateSync(), undefined);
+});
+
+test('task model rejects values outside the shared title and description limits', () => {
+  const invalidTask = createTask({
+    title: 'T'.repeat(121),
+    description: 'D'.repeat(1001),
+  });
+  const validation = invalidTask.validateSync();
+
+  assert.ok(validation.errors.title);
+  assert.ok(validation.errors.description);
+  assert.ok(createTask({ description: 'short' }).validateSync().errors.description);
+});

@@ -2,8 +2,8 @@ const mongoose = require('mongoose');
 
 const taskSchema = new mongoose.Schema(
   {
-    title: { type: String, required: [true, 'Task title is required'], trim: true, minlength: [3, 'Title must be at least 3 characters'], maxlength: 100 },
-    description: { type: String, required: [true, 'Description is required'], trim: true, maxlength: 500 },
+    title: { type: String, required: [true, 'Task title is required'], trim: true, minlength: [3, 'Title must be at least 3 characters'], maxlength: 120 },
+    description: { type: String, required: [true, 'Description is required'], trim: true, minlength: [10, 'Description must be at least 10 characters'], maxlength: 1000 },
     image: {
       url: { type: String },
       publicId: { type: String },
