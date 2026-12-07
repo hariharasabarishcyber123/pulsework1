@@ -5,7 +5,7 @@ mongoose.set('bufferCommands', false); // fail fast when DB is down
 module.exports = async function connectDB() {
   const uri = process.env.MONGO_URI;
   if (!uri || uri.includes('<')) {
-    console.warn('⚠️  MONGO_URI not configured - running without MongoDB (employee API still works).');
+    console.warn('⚠️  MONGO_URI not configured - MongoDB-backed APIs are unavailable.');
     return false;
   }
   try {

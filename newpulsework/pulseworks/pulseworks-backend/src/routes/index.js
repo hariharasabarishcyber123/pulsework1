@@ -18,7 +18,7 @@ router.get('/health/dependencies', (_req, res) =>
     gemini: process.env.GEMINI_API_KEY ? 'configured' : 'not_configured',
   })
 );
-router.use('/employees', require('./employeeRoutes'));          // Task 8 (in-memory)
+router.use('/employees', requireDb, require('./employeeRoutes'));
 router.use('/tasks', requireDb, require('./taskRoutes'));       // Task 9 (MongoDB)
 router.use('/users', requireDb, require('./userRoutes'));
 router.use('/auth', requireDb, require('./authRoutes'));

@@ -18,7 +18,6 @@ app.use('/api/ai', rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: 
 
 const routes = require('./routes');
 app.use('/api', routes);                // /api/tasks, /api/users ...
-app.use('/', routes);                   // /tasks, /users ... (as in the task spec)
 
 app.use(notFound);
 app.use(errorHandler);
