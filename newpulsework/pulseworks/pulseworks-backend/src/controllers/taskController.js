@@ -10,6 +10,13 @@ const { uploadImage, removeImageOrThrow, safeDeleteImage } = require('../utils/c
 
 const FIELDS = ['title', 'description', 'assignedTo', 'priority', 'dueDate', 'status'];
 const populate = 'name email department designation status linkedUser';
+const dateOnlyToUtc = (date) => {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+  const parsed = new Date(`${date}T00:00:00.000Z`);
+  return parsed && !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date
+    ? parsed
+    : null;
+};
 
 const getPersonalTeam = async (user) => {
   let team = await Team.findOne({ members: user._id });
@@ -82,6 +89,7 @@ exports.createTask = asyncHandler(async (req, res) => {
   const data = pick(req.body, FIELDS);
   if (data.status === 'done') data.status = 'Completed';
   validateTaskFields(data);
+  if (data.dueDate) data.dueDate = dateOnlyToUtc(data.dueDate);
   if (req.user.role !== 'admin' && data.assignedTo) throw httpError(403, 'Only admins can assign tasks');
   if (req.user.role !== 'admin') data.assignedTo = undefined;
   if (req.user.role === 'admin' && data.assignedTo === '') data.assignedTo = undefined;
@@ -114,6 +122,7 @@ exports.updateTask = asyncHandler(async (req, res) => {
   const data = pick(req.body, FIELDS);
   if (data.status === 'done') data.status = 'Completed';
   validateTaskFields(data, { partial: true });
+  if (data.dueDate) data.dueDate = dateOnlyToUtc(data.dueDate);
   if (!isAdmin && req.body.assignedTo && req.body.assignedTo !== '') {
     throw httpError(403, 'Only admins can assign tasks');
   }

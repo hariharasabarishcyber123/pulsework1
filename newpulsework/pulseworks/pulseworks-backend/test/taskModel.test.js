@@ -44,6 +44,15 @@ test('task model rejects values outside the shared title and description limits'
     assert.equal(localFile.validateSync(), undefined);
     assert.ok(cloudinaryFile.validateSync().errors.url);
   });
+
+  test('task due dates are stored as UTC dates and query indexes are declared', () => {
+    const task = createTask({ dueDate: '2026-12-31' });
+    assert.equal(task.dueDate instanceof Date, true);
+    assert.equal(task.dueDate.toISOString(), '2026-12-31T00:00:00.000Z');
+    for (const field of ['creator', 'assignedTo', 'team', 'status', 'dueDate']) {
+      assert.ok(Task.schema.indexes().some(([fields]) => fields[field] === 1), `missing ${field} index`);
+    }
+  });
   const validation = invalidTask.validateSync();
 
   assert.ok(validation.errors.title);

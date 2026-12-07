@@ -12,10 +12,16 @@ const taskSchema = new mongoose.Schema(
     team: { type: mongoose.Schema.Types.ObjectId, ref: 'Team', required: true },
     creator: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     priority: { type: String, enum: { values: ['Low', 'Medium', 'High'], message: 'Priority must be Low, Medium or High' }, default: 'Medium' },
-    dueDate: { type: String, required: [true, 'Due date is required'], match: /^\d{4}-\d{2}-\d{2}$/ },
+    dueDate: { type: Date, required: [true, 'Due date is required'] },
     status: { type: String, enum: { values: ['Pending', 'In Progress', 'Completed'], message: 'Invalid status' }, default: 'Pending' },
   },
   { timestamps: true, toJSON: { transform: (_d, ret) => { ret.id = ret._id.toString(); delete ret._id; delete ret.__v; if (ret.image && !ret.image.url) delete ret.image; return ret; } } }
 );
+
+taskSchema.index({ creator: 1 });
+taskSchema.index({ assignedTo: 1 });
+taskSchema.index({ team: 1 });
+taskSchema.index({ status: 1 });
+taskSchema.index({ dueDate: 1 });
 
 module.exports = mongoose.model('Task', taskSchema);
