@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const ensureEmployeeIndexes = require('./ensureEmployeeIndexes');
 
 mongoose.set('bufferCommands', false); // fail fast when DB is down
 
@@ -10,10 +11,12 @@ module.exports = async function connectDB() {
   }
   try {
     await mongoose.connect(uri, { dbName: 'pulseworksDB', serverSelectionTimeoutMS: 8000 });
+    await ensureEmployeeIndexes();
     console.log(`✅ MongoDB connected (db: ${mongoose.connection.name})`);
     return true;
   } catch (err) {
-    console.error('❌ MongoDB connection failed:', err.message);
+    console.error('❌ MongoDB connection or index migration failed:', err.message);
+    if (mongoose.connection.readyState !== 0) await mongoose.disconnect();
     return false;
   }
 };
