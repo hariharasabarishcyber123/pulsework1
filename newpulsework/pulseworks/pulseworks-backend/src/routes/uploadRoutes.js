@@ -1,0 +1,59 @@
+const router = require('express').Router();
+const multer = require('multer');
+const File = require('../models/File');
+const { protect } = require('../middleware/auth');
+const asyncHandler = require('../middleware/asyncHandler');
+const httpError = require('../utils/httpError');
+const { uploadImage, isCloudinaryConfigured } = require('../utils/cloudinaryUpload');
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  fileFilter: (_req, file, cb) => cb(null, ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'].includes(file.mimetype)),
+});
+
+router.use(protect);
+router.get('/', asyncHandler(async (req, res) => {
+  const files = await File.find({ owner: req.user._id }).sort('-createdAt');
+  res.json({ success: true, data: files });
+}));
+router.post('/', (req, res, next) => upload.single('file')(req, res, (err) => {
+  if (err) return next(httpError(400, err.code === 'LIMIT_FILE_SIZE' ? 'File exceeds 5 MB' : err.message));
+  if (!req.file) return next(httpError(400, 'A file is required'));
+  const buffer = req.file.buffer;
+  const validPdf = req.file.mimetype === 'application/pdf' && buffer.subarray(0, 4).toString('ascii') === '%PDF';
+  const validPng = req.file.mimetype === 'image/png' && buffer[0] === 0x89 && buffer[1] === 0x50;
+  const validJpeg = req.file.mimetype === 'image/jpeg' && buffer[0] === 0xff && buffer[1] === 0xd8;
+  const validWebp = req.file.mimetype === 'image/webp' && buffer.subarray(0, 4).toString('ascii') === 'RIFF';
+  if (!validPdf && !validPng && !validJpeg && !validWebp) return next(httpError(400, 'Invalid file signature'));
+  next();
+}), asyncHandler(async (req, res) => {
+  let stored;
+  if (isCloudinaryConfigured()) stored = await uploadImage(req.file.buffer, { folder: 'pulseworks/uploads', resource_type: 'auto' });
+  const file = await File.create({
+    owner: req.user._id,
+    originalName: req.file.originalname,
+    mimeType: req.file.mimetype,
+    size: req.file.size,
+    storage: isCloudinaryConfigured() ? 'cloudinary' : 'local',
+    publicId: stored?.publicId,
+    url: stored?.url || '',
+    data: isCloudinaryConfigured() ? undefined : req.file.buffer,
+  });
+  res.status(201).json({ success: true, data: file });
+}));
+router.get('/:id/download', asyncHandler(async (req, res) => {
+  const file = await File.findOne({ _id: req.params.id, owner: req.user._id }).select('+data');
+  if (!file) throw httpError(404, 'File not found');
+  if (file.url) return res.redirect(file.url);
+  res.setHeader('Content-Type', file.mimeType);
+  res.setHeader('Content-Disposition', `attachment; filename="${file.originalName}"`);
+  res.send(file.data);
+}));
+router.delete('/:id', asyncHandler(async (req, res) => {
+  const file = await File.findOne({ _id: req.params.id, owner: req.user._id });
+  if (!file) throw httpError(404, 'File not found');
+  await file.deleteOne();
+  res.json({ success: true, message: 'File deleted' });
+}));
+module.exports = router;
