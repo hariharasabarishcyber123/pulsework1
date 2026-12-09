@@ -4,8 +4,9 @@ module.exports = {
     directives: {
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'"],
-      styleSrc: ["'self'"],
-      imgSrc: ["'self'", 'data:', 'https://res.cloudinary.com'],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://res.cloudinary.com'],
+      connectSrc: ["'self'", 'https://api.cloudinary.com', 'https://res.cloudinary.com'],
       objectSrc: ["'none'"],
       frameAncestors: ["'none'"],
     },

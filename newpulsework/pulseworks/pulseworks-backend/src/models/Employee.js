@@ -7,6 +7,7 @@ const employeeSchema = new mongoose.Schema({
   designation: { type: String, required: true, trim: true, maxlength: 80 },
   status: { type: String, enum: ['active', 'inactive'], default: 'active' },
   linkedUser: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  team: { type: mongoose.Schema.Types.ObjectId, ref: 'Team', default: null },
 }, {
   timestamps: true,
   autoIndex: false,

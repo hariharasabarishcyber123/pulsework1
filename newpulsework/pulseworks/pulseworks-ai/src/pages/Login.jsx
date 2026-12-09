@@ -34,7 +34,7 @@ export default function Login() {
         <FormField label="Password" htmlFor="password" error={errors.password?.message}>
           <Input id="password" type="password" placeholder="••••••••" autoComplete="current-password" aria-invalid={!!errors.password} {...register('password')} />
         </FormField>
-        <div className="text-right"><a href="#" onClick={(e) => e.preventDefault()} className="text-sm text-primary hover:underline">Forgot password?</a></div>
+        <p className="text-right text-xs text-muted-foreground">Need a password reset? Contact your workspace admin.</p>
         {serverError && <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-destructive">{serverError}</p>}
         <Button type="submit" className="w-full" disabled={isSubmitting}>{isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}Login</Button>
       </form>

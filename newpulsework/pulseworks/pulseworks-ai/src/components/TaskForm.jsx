@@ -2,9 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2, Trash2 } from 'lucide-react';
-import { taskSchema } from '@/schemas/taskSchema';
+import { editTaskSchema, statusOnlySchema, taskSchema } from '@/schemas/taskSchema';
 import { employeeService } from '@/services/adminService';
-import { useAuth } from '@/context/AuthContext';
 import useFetch from '@/hooks/useFetch';
 import { PRIORITIES, STATUSES } from '@/lib/utils';
 import { Input } from './ui/input';
@@ -20,16 +19,19 @@ const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export default function TaskForm({ defaultValues, existingImageUrl, onSubmit, submitLabel = 'Create Task', onCancel, isStatusOnly = false }) {
-  const { user } = useAuth();
-  const { data: employees, loading, error, refetch } = useFetch(() => user?.role === 'admin' ? employeeService.list({ status: 'active', assignable: 'true' }) : Promise.resolve([]));
+  const { data: employees, loading, error, refetch } = useFetch(
+    () => isStatusOnly ? Promise.resolve([]) : employeeService.list({ status: 'active', assignable: 'true' }),
+    [isStatusOnly]
+  );
   if (loading) return <Loading text="Loading employees..." />;
   if (error) return <ErrorState message={error} onRetry={refetch} />;
-  return <Form employees={employees} isAdmin={user?.role === 'admin'} isStatusOnly={isStatusOnly} defaultValues={defaultValues} existingImageUrl={existingImageUrl} onSubmit={onSubmit} submitLabel={submitLabel} onCancel={onCancel} />;
+  return <Form employees={employees} isStatusOnly={isStatusOnly} defaultValues={defaultValues} existingImageUrl={existingImageUrl} onSubmit={onSubmit} submitLabel={submitLabel} onCancel={onCancel} />;
 }
 
-function Form({ employees, isAdmin, isStatusOnly, defaultValues, existingImageUrl, onSubmit, submitLabel, onCancel }) {
+function Form({ employees, isStatusOnly, defaultValues, existingImageUrl, onSubmit, submitLabel, onCancel }) {
+  const schema = isStatusOnly ? statusOnlySchema : (defaultValues?.title ? editTaskSchema : taskSchema);
   const { register, handleSubmit, reset, getValues, setValue, formState: { errors, isSubmitting } } = useForm({
-    resolver: zodResolver(taskSchema),
+    resolver: zodResolver(schema),
     defaultValues: { title: '', description: '', assignedTo: '', priority: '', dueDate: '', status: '', ...defaultValues },
   });
   const fileInputRef = useRef(null);
@@ -143,7 +145,7 @@ function Form({ employees, isAdmin, isStatusOnly, defaultValues, existingImageUr
         )}
       </FormField>}
       <div className="grid gap-5 sm:grid-cols-2">
-        {!isStatusOnly && isAdmin && <FormField label="Assigned Employee" htmlFor="assignedTo" error={errors.assignedTo?.message}>
+        {!isStatusOnly && <FormField label="Assigned Employee" htmlFor="assignedTo" error={errors.assignedTo?.message}>
           <Select id="assignedTo" aria-invalid={!!errors.assignedTo} {...register('assignedTo')}>
             <option value="">Select employee</option>
             {employees.map((u) => <option key={u.id || u._id} value={u.id || u._id}>{u.name}</option>)}

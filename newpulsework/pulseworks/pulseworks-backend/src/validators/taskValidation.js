@@ -1,7 +1,7 @@
 const httpError = require('../utils/httpError');
 
 const has = (value, key) => Object.prototype.hasOwnProperty.call(value, key);
-const validStatus = ['Pending', 'In Progress', 'Completed'];
+const validStatus = ['Pending', 'In Progress', 'In Review', 'Completed'];
 const validPriority = ['Low', 'Medium', 'High'];
 
 const validateTaskFields = (data, { partial = false } = {}) => {
@@ -23,8 +23,9 @@ const validateTaskFields = (data, { partial = false } = {}) => {
     const parsedDate = typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)
       ? new Date(`${date}T00:00:00.000Z`)
       : null;
+    const allowPastOnEdit = partial;
     if (!parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date ||
-        date < new Date().toISOString().slice(0, 10)) {
+        (!allowPastOnEdit && date < new Date().toISOString().slice(0, 10))) {
       throw httpError(400, 'Due date is required, valid, and cannot be in the past');
     }
   }
@@ -34,3 +35,5 @@ const validateTaskFields = (data, { partial = false } = {}) => {
 };
 
 module.exports = validateTaskFields;
+module.exports.validStatus = validStatus;
+module.exports.validPriority = validPriority;

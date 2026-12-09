@@ -103,10 +103,15 @@ test('rejects inactive accounts and tokens with stale roles', async () => {
   const inactive = await callProtect(`Bearer ${token}`);
 
   account.active = true;
+  account.approvalStatus = 'pending';
+  const pendingApproval = await callProtect(`Bearer ${token}`);
+
+  account.approvalStatus = 'approved';
   account.role = 'admin';
   const staleRole = await callProtect(`Bearer ${token}`);
 
   assert.equal(inactive.error.status, 401);
+  assert.equal(pendingApproval.error.status, 401);
   assert.equal(staleRole.error.status, 401);
 });
 

@@ -5,10 +5,11 @@ const User = require('./models/User');
 const Task = require('./models/Task');
 const Team = require('./models/Team');
 const Employee = require('./models/Employee');
+const logger = require('./config/logger');
 
 (async () => {
   if (process.env.NODE_ENV === 'production' && process.env.ALLOW_SEED !== 'true') {
-    console.error('Refusing to seed in production');
+    logger.error('Refusing to seed in production');
     process.exit(1);
   }
   if (!(await connectDB())) process.exit(1);
@@ -34,6 +35,6 @@ const Employee = require('./models/Employee');
     { title: 'Set up CI pipeline', description: 'GitHub Actions for lint and build', assignedTo: employees[0]._id, team: team._id, creator: users[0]._id, priority: 'Medium', dueDate: d(7), status: 'Pending' },
     { title: 'Write API docs', description: 'Document all REST endpoints in Postman', assignedTo: employees[2]._id, team: team._id, creator: users[0]._id, priority: 'Low', dueDate: d(-1), status: 'Completed' },
   ]);
-  console.log('🌱 Seeded. Login: admin@pulseworks.ai / Admin@1234');
+  logger.info('Seed completed');
   await mongoose.disconnect();
 })();

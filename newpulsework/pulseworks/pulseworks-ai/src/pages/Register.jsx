@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Loader2 } from 'lucide-react';
@@ -13,20 +13,31 @@ import { getErrorMessage } from '@/services/api';
 
 export default function Register() {
   const { register: signUp } = useAuth();
-  const navigate = useNavigate();
   const [serverError, setServerError] = useState('');
+  const [submitted, setSubmitted] = useState(false);
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm({ resolver: zodResolver(registerSchema), defaultValues: { fullName: '', email: '', password: '', confirmPassword: '' } });
   const password = watch('password', '');
   const strength = [password.length >= 8, /[A-Z]/.test(password), /[a-z]/.test(password), /[0-9]/.test(password), /[^A-Za-z0-9]/.test(password)].filter(Boolean).length;
 
   const onSubmit = async ({ confirmPassword, ...data }) => {
     setServerError('');
-    try { await signUp(data); navigate('/dashboard', { replace: true }); }
+    try { await signUp(data); setSubmitted(true); }
     catch (e) { setServerError(getErrorMessage(e)); }
   };
 
+  if (submitted) {
+    return (
+      <AuthShell title="Request submitted" description="Your account is waiting for administrator approval."
+        footer={<>Already approved?&nbsp;<Link to="/login" className="font-medium text-primary hover:underline">Login</Link></>}>
+        <p role="status" className="rounded-md bg-muted p-4 text-sm">
+          We will save the approval update in your website notifications. Log in after approval to see it and receive future activity notifications live.
+        </p>
+      </AuthShell>
+    );
+  }
+
   return (
-    <AuthShell title="Create your account" description="Join PulseWorks-AI in less than a minute"
+    <AuthShell title="Create your account" description="Submit your account request for administrator approval"
       footer={<>Already have an account?&nbsp;<Link to="/login" className="font-medium text-primary hover:underline">Login</Link></>}>
       <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-4">
         <FormField label="Full Name" htmlFor="fullName" error={errors.fullName?.message}><Input id="fullName" placeholder="Jane Doe" aria-invalid={!!errors.fullName} {...register('fullName')} /></FormField>

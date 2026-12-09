@@ -1,4 +1,6 @@
-module.exports = (err, _req, res, _next) => {
+const logger = require('../config/logger');
+
+module.exports = (err, req, res, _next) => {
   let status = err.status || 500;
   let message = err.message || 'Server error';
   let errors;
@@ -26,6 +28,11 @@ module.exports = (err, _req, res, _next) => {
     message = 'Invalid or expired token';
   }
   if (status === 500 && process.env.NODE_ENV === 'production') message = 'Internal server error';
-  if (status === 500) console.error(err);
+  const logDetails = { method: req.method, path: req.path, status };
+  if (status >= 500) {
+    logger.error(`API error: ${err.message || 'Server error'}`, { ...logDetails, stack: err.stack });
+  } else {
+    logger.warn(`API error: ${message}`, logDetails);
+  }
   res.status(status).json({ success: false, message, ...(errors && { errors }) });
 };

@@ -1,5 +1,6 @@
 const cloudinary = require('../config/cloudinaryConfig');
 const httpError = require('./httpError');
+const logger = require('../config/logger');
 
 const isNonPlaceholder = (val) => typeof val === 'string' && val.trim().length > 0 && !val.trim().startsWith('your_');
 
@@ -64,6 +65,6 @@ exports.safeDeleteImage = async (publicId, label = 'Image cleanup') => {
   try {
     await exports.deleteImage(publicId);
   } catch (err) {
-    console.error(`${label} failed:`, err.message);
+    logger.error(`${label} failed`, { error: err.message, stack: err.stack });
   }
 };

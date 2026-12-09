@@ -12,5 +12,6 @@ router.route('/:id')
   .put(uploadTaskImage, c.updateTask)
   .patch(uploadTaskImage, c.updateTask)
   .delete(c.deleteTask);
+router.post('/:id/comments', validateObjectId, c.addComment);
 router.delete('/:id/image', validateObjectId, c.deleteTaskImage);
 module.exports = router;

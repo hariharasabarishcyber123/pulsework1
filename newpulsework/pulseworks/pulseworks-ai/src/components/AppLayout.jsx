@@ -6,6 +6,8 @@ import Avatar from './Avatar';
 import { Button } from './ui/button';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
+import NotificationBell from '@/components/NotificationBell';
+import NotificationToastStack from '@/components/NotificationToastStack';
 
 const baseLinks = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -46,6 +48,7 @@ export default function AppLayout() {
             ))}
           </nav>
           <div className="flex items-center gap-3">
+            <NotificationBell />
             <NavLink to="/profile" className="flex items-center gap-3 rounded-md px-1 hover:bg-accent" title="My profile">
               <Avatar user={user} className="h-9 w-9" />
             <div className="hidden text-right leading-tight sm:block">
@@ -66,6 +69,7 @@ export default function AppLayout() {
           ))}
         </nav>
       </header>
+      <NotificationToastStack />
       <main className="mx-auto w-full max-w-[1280px] flex-1 px-4 py-6 sm:py-8"><Outlet /></main>
     </div>
   );

@@ -9,7 +9,7 @@ import { useAuth } from '@/context/AuthContext';
 import { authService } from '@/services/authService';
 import { getErrorMessage } from '@/services/api';
 
-const MAX_SIZE = 2 * 1024 * 1024; // keep in sync with the backend (2 MB)
+const MAX_SIZE = 5 * 1024 * 1024; // keep in sync with the backend (5 MB)
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
 export default function Profile() {
@@ -23,9 +23,9 @@ export default function Profile() {
     e.target.value = '';
     if (!file) return;
     if (!TYPES.includes(file.type)) return setMessage({ type: 'error', text: 'Only JPG, JPEG, PNG or WEBP images are allowed.' });
-    if (file.size > MAX_SIZE) return setMessage({ type: 'error', text: 'Image is too large. Maximum size is 2 MB.' });
+    if (file.size > MAX_SIZE) return setMessage({ type: 'error', text: 'Image is too large. Maximum size is 5 MB.' });
     setBusy('upload'); setMessage({ type: '', text: '' });
-    try { updateUser(await authService.uploadProfileImage(file, user._id)); setMessage({ type: 'success', text: 'Profile image updated.' }); }
+    try { updateUser(await authService.uploadProfileImage(file, user?.id || user?._id)); setMessage({ type: 'success', text: 'Profile image updated.' }); }
     catch (err) { setMessage({ type: 'error', text: getErrorMessage(err) }); }
     finally { setBusy(''); }
   };
@@ -33,7 +33,7 @@ export default function Profile() {
   const onRemove = async () => {
     setBusy('delete'); setMessage({ type: '', text: '' });
     try {
-      const updated = await authService.deleteProfileImage(user._id);
+      const updated = await authService.deleteProfileImage(user?.id || user?._id);
       updateUser({ ...updated, profileImage: null });
       setMessage({ type: 'success', text: 'Profile image removed.' });
     } catch (err) { setMessage({ type: 'error', text: getErrorMessage(err) }); }
@@ -44,7 +44,7 @@ export default function Profile() {
     <>
       <PageHeader title="My Profile" description="Manage your account details and profile picture." />
       <Card className="max-w-2xl">
-        <CardHeader><CardTitle>Profile picture</CardTitle><CardDescription>JPG, PNG or WEBP, up to 2 MB.</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Profile picture</CardTitle><CardDescription>JPG, PNG or WEBP, up to 5 MB.</CardDescription></CardHeader>
         <CardContent className="space-y-6">
           <div className="flex flex-col items-center gap-5 sm:flex-row">
             <Avatar user={user} className="h-24 w-24 text-2xl" />

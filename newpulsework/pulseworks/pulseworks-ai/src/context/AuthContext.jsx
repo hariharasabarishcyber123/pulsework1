@@ -6,7 +6,7 @@ const load = () => {
   try {
     const stored = JSON.parse(localStorage.getItem('pw_session') || 'null');
     const valid = typeof stored?.token === 'string' && stored.token &&
-      stored.user && ['user', 'admin'].includes(stored.user.role);
+      stored.user && ['user', 'employee', 'manager', 'admin'].includes(stored.user.role);
     if (!valid) {
       localStorage.removeItem('pw_session');
       return null;
@@ -23,7 +23,8 @@ export function AuthProvider({ children }) {
   const [isLoading, setIsLoading] = useState(() => Boolean(load()?.token));
 
   const persist = useCallback((data) => {
-    if (typeof data?.token !== 'string' || !data.token || !data?.user || !['user', 'admin'].includes(data.user.role)) {
+    if (typeof data?.token !== 'string' || !data.token || !data?.user ||
+        !['user', 'employee', 'manager', 'admin'].includes(data.user.role)) {
       throw new Error('The server returned an invalid authentication session.');
     }
     localStorage.setItem('pw_session', JSON.stringify(data));
@@ -32,7 +33,7 @@ export function AuthProvider({ children }) {
     return data;
   }, []);
   const login = useCallback(async (creds) => persist(await authService.login(creds)), [persist]);
-  const register = useCallback(async (data) => persist(await authService.register(data)), [persist]);
+  const register = useCallback(async (data) => authService.register(data), []);
   const updateUser = useCallback((user) => setSession((prev) => {
     if (!prev) return prev;
     const next = { ...prev, user: { ...prev.user, ...user, role: prev.user.role } };
@@ -70,7 +71,7 @@ export function AuthProvider({ children }) {
     authService.me()
       .then((user) => {
         if (!active) return;
-        if (!user || !['user', 'admin'].includes(user.role)) {
+        if (!user || !['user', 'employee', 'manager', 'admin'].includes(user.role)) {
           clearSession();
           return;
         }

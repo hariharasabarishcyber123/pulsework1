@@ -13,8 +13,9 @@ const userSchema = new mongoose.Schema(
       url: { type: String },
       publicId: { type: String },
     },
-    role: { type: String, enum: ['user', 'admin'], default: 'user' },
+    role: { type: String, enum: ['admin', 'manager', 'employee', 'user'], default: 'employee' },
     active: { type: Boolean, default: true },
+    approvalStatus: { type: String, enum: ['pending', 'approved', 'rejected'], default: 'approved' },
   },
   {
     timestamps: true,

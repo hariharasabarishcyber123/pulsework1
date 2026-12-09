@@ -19,7 +19,7 @@ export default function Tasks() {
   const [priority, setPriority] = useState('');
 
   const filtered = useMemo(() => (tasks || []).filter((t) =>
-    (!q || `${t.title} ${t.description} ${t.assignedTo?.fullName}`.toLowerCase().includes(q.toLowerCase())) &&
+    (!q || `${t.title} ${t.description} ${t.assignedTo?.name || t.assignedTo?.fullName || ''}`.toLowerCase().includes(q.toLowerCase())) &&
     (!status || t.status === status) && (!priority || t.priority === priority)), [tasks, q, status, priority]);
 
   const onDelete = async (task) => {
@@ -39,7 +39,7 @@ export default function Tasks() {
       </div>
       {loading ? <Loading text="Loading tasks..." /> : error ? <ErrorState message={error} onRetry={refetch} />
         : filtered.length === 0 ? <EmptyState text="No tasks match your filters." />
-        : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((t) => <TaskCard key={t._id} task={t} onDelete={onDelete} />)}</div>}
+        : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{filtered.map((t) => <TaskCard key={t.id || t._id} task={t} onDelete={onDelete} />)}</div>}
     </>
   );
 }

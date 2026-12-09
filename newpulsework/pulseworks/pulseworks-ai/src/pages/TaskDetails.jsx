@@ -1,5 +1,6 @@
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeft, CalendarDays, Pencil, Trash2, User } from 'lucide-react';
+import { ArrowLeft, CalendarDays, MessageSquare, Pencil, Send, Trash2, User } from 'lucide-react';
 import { Loading, ErrorState } from '@/components/States';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -15,6 +16,14 @@ export default function TaskDetails() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { data: task, loading, error, refetch } = useFetch(() => taskService.get(id), [id]);
+  const [comments, setComments] = useState([]);
+  const [commentText, setCommentText] = useState('');
+  const [commentError, setCommentError] = useState('');
+  const [savingComment, setSavingComment] = useState(false);
+
+  useEffect(() => {
+    setComments(task?.comments || []);
+  }, [task]);
 
   if (loading) return <Loading />;
   if (error) return <ErrorState message={error} onRetry={refetch} />;
@@ -27,6 +36,20 @@ export default function TaskDetails() {
   const remove = async () => {
     if (!window.confirm('Delete this task?')) return;
     try { await taskService.remove(id); navigate('/tasks'); } catch (e) { alert(getErrorMessage(e)); }
+  };
+  const addComment = async (event) => {
+    event.preventDefault();
+    setCommentError('');
+    setSavingComment(true);
+    try {
+      const comment = await taskService.addComment(id, commentText);
+      setComments((current) => [...current, comment]);
+      setCommentText('');
+    } catch (requestError) {
+      setCommentError(getErrorMessage(requestError));
+    } finally {
+      setSavingComment(false);
+    }
   };
   const Row = ({ icon: Icon, label, children }) => (
     <div className="flex items-start gap-3"><Icon className="mt-0.5 h-4 w-4 text-muted-foreground" /><div><p className="text-xs uppercase tracking-wide text-muted-foreground">{label}</p><div className="font-medium">{children}</div></div></div>
@@ -47,6 +70,45 @@ export default function TaskDetails() {
             <Row icon={User} label="Assigned to">{task.assignedTo?.name || 'Unassigned'}<span className="block text-sm font-normal text-muted-foreground">{task.assignedTo?.email}</span></Row>
             <Row icon={CalendarDays} label="Due date">{formatDate(task.dueDate)}</Row>
           </div>
+          <section className="space-y-4 border-t pt-5" aria-labelledby="task-comments-heading">
+            <h2 id="task-comments-heading" className="flex items-center gap-2 font-semibold">
+              <MessageSquare className="h-4 w-4" />Comments ({comments.length})
+            </h2>
+            {comments.length > 0 ? (
+              <ul className="space-y-3">
+                {comments.map((comment) => (
+                  <li key={comment.id || comment._id} className="rounded-md border p-3">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="font-medium">{comment.author?.fullName || 'Team member'}</span>
+                      <time className="text-xs text-muted-foreground">
+                        {comment.createdAt ? new Date(comment.createdAt).toLocaleString() : ''}
+                      </time>
+                    </div>
+                    <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{comment.text}</p>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">No comments yet.</p>
+            )}
+            <form onSubmit={addComment} className="space-y-2">
+              <textarea
+                className="min-h-20 w-full rounded-md border bg-background px-3 py-2 text-sm"
+                value={commentText}
+                onChange={(event) => setCommentText(event.target.value)}
+                maxLength={1000}
+                placeholder="Add a comment for your team…"
+                aria-label="Add a task comment"
+                required
+              />
+              {commentError && <p role="alert" className="text-sm text-destructive">{commentError}</p>}
+              <div className="flex justify-end">
+                <Button type="submit" disabled={savingComment || !commentText.trim()}>
+                  <Send className="h-4 w-4" />{savingComment ? 'Sending…' : 'Add comment'}
+                </Button>
+              </div>
+            </form>
+          </section>
           <div className="flex justify-end gap-2 border-t pt-4">
             {canEdit && <Button asChild variant="outline"><Link to={`/tasks/${id}/edit`}><Pencil className="h-4 w-4" />{canManage ? 'Edit' : 'Update status'}</Link></Button>}
             {canManage && <Button variant="destructive" onClick={remove}><Trash2 className="h-4 w-4" />Delete</Button>}

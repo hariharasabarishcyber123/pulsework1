@@ -3,6 +3,7 @@ const User = require('../models/User');
 const asyncHandler = require('../middleware/asyncHandler');
 const httpError = require('../utils/httpError');
 const { uploadImage, removeImageOrThrow, safeDeleteImage } = require('../utils/cloudinaryUpload');
+const { emitActivitySafe } = require('../utils/safeActivity');
 
 const PROFILE_UPLOAD_OPTIONS = {
   folder: 'pulseworks/profiles',
@@ -27,6 +28,19 @@ exports.uploadProfileImage = asyncHandler(async (req, res) => {
   // replace flow: remove the previous image from Cloudinary
   await safeDeleteImage(oldPublicId, 'Old profile image cleanup');
 
+  await emitActivitySafe({
+    type: 'user:profile_photo_updated',
+    entityType: 'user',
+    entityId: user._id,
+    notificationType: 'admin',
+    title: 'Profile Photo Updated',
+    message: `${req.user.fullName} updated their profile photo.`,
+    performedBy: req.user._id,
+    targetUser: user._id,
+    includeOtherAdmins: true,
+    excludeActorFromNotifications: false,
+  });
+
   res.status(200).json({ success: true, message: 'Profile image uploaded', data: user });
 });
 
@@ -39,5 +53,17 @@ exports.deleteProfileImage = asyncHandler(async (req, res) => {
   await removeImageOrThrow(publicId);
   user.profileImage = undefined;
   await user.save();
+  await emitActivitySafe({
+    type: 'user:profile_photo_removed',
+    entityType: 'user',
+    entityId: user._id,
+    notificationType: 'admin',
+    title: 'Profile Photo Removed',
+    message: `${req.user.fullName} removed their profile photo.`,
+    performedBy: req.user._id,
+    targetUser: user._id,
+    includeOtherAdmins: true,
+    excludeActorFromNotifications: false,
+  });
   res.json({ success: true, message: 'Profile image deleted', data: user });
 });

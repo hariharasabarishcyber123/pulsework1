@@ -57,7 +57,7 @@ export default function Dashboard() {
         <div className="lg:col-span-2">
           <div className="mb-3 flex items-center justify-between"><h2 className="font-semibold">Recent tasks</h2><Link to="/tasks" className="text-sm text-primary hover:underline">View all</Link></div>
           {tasks.length === 0 ? <EmptyState text="No tasks yet.">{<Button asChild size="sm"><Link to="/tasks/new">Create your first task</Link></Button>}</EmptyState>
-            : <div className="grid gap-4 sm:grid-cols-2">{tasks.slice(0, 4).map((t) => <TaskCard key={t._id} task={t} />)}</div>}
+            : <div className="grid gap-4 sm:grid-cols-2">{tasks.slice(0, 4).map((t) => <TaskCard key={t.id || t._id} task={t} />)}</div>}
         </div>
       </div>
     </>

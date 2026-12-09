@@ -1,11 +1,14 @@
 const router = require('express').Router();
 const multer = require('multer');
+const mongoose = require('mongoose');
 const File = require('../models/File');
+const Team = require('../models/Team');
 const { protect } = require('../middleware/auth');
 const asyncHandler = require('../middleware/asyncHandler');
 const httpError = require('../utils/httpError');
 const { uploadImage, isCloudinaryConfigured } = require('../utils/cloudinaryUpload');
 const attachmentDisposition = require('../utils/attachmentDisposition');
+const { emitTeamActivitySafe } = require('../utils/safeActivity');
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -32,6 +35,18 @@ router.post('/', (req, res, next) => upload.single('file')(req, res, (err) => {
   if (!validPdf && !validPng && !validJpeg && !validWebp) return next(httpError(400, 'Invalid file signature'));
   next();
 }), asyncHandler(async (req, res) => {
+  let team = null;
+  if (req.body.teamId) {
+    if (!mongoose.isValidObjectId(req.body.teamId)) throw httpError(400, 'Invalid team ID');
+    team = await Team.findById(req.body.teamId).select('_id manager members');
+    if (!team) throw httpError(404, 'Team not found');
+    const isMember = team.manager.toString() === req.user._id.toString() ||
+      team.members.some((member) => member.toString() === req.user._id.toString());
+    if (!isMember && req.user.role !== 'admin') {
+      throw httpError(403, 'You must be a team member to upload a team file');
+    }
+  }
+
   const cloudinaryConfigured = isCloudinaryConfigured();
   let stored;
   if (cloudinaryConfigured) {
@@ -43,6 +58,7 @@ router.post('/', (req, res, next) => upload.single('file')(req, res, (err) => {
   }
   const file = await File.create({
     owner: req.user._id,
+    team: team?._id || null,
     originalName: req.file.originalname,
     mimeType: req.file.mimetype,
     size: req.file.size,
@@ -51,6 +67,19 @@ router.post('/', (req, res, next) => upload.single('file')(req, res, (err) => {
     url: stored?.url || '',
     data: cloudinaryConfigured ? undefined : req.file.buffer,
   });
+  if (team) {
+    const fileName = req.file.originalname.replace(/[\r\n\0]/g, '').slice(0, 120);
+    await emitTeamActivitySafe(team._id, {
+      type: 'team:file_uploaded',
+      entityType: 'team',
+      entityId: team._id,
+      notificationType: 'team',
+      title: 'Team file uploaded',
+      message: `${req.user.fullName} uploaded a file to the team: ${fileName}.`,
+      performedBy: req.user._id,
+      metadata: { fileId: file._id.toString() },
+    });
+  }
   res.status(201).json({ success: true, data: file });
 }));
 router.get('/:id/download', asyncHandler(async (req, res) => {

@@ -19,7 +19,9 @@ router.get('/health/dependencies', (_req, res) =>
   })
 );
 router.use('/employees', requireDb, require('./employeeRoutes'));
+router.use('/teams', requireDb, require('./teamRoutes'));
 router.use('/tasks', requireDb, require('./taskRoutes'));       // Task 9 (MongoDB)
+router.use('/projects', requireDb, require('./projectRoutes'));
 router.use('/users', requireDb, require('./userRoutes'));
 router.use('/auth', requireDb, require('./authRoutes'));
 router.use('/admin', requireDb, require('./adminRoutes'));

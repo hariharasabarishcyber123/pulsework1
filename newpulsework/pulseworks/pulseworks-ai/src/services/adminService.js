@@ -9,7 +9,8 @@ export const employeeService = {
 };
 
 export const adminUserService = {
-  list: () => api.get('/admin/users').then((r) => r.data.data),
+  list: (params = {}) => api.get('/admin/users', { params }).then((r) => r.data.data),
   setRole: (id, role) => api.patch(`/admin/users/${id}/role`, { role }).then((r) => r.data.data),
   setStatus: (id, active) => api.patch(`/admin/users/${id}/status`, { active }).then((r) => r.data.data),
+  reviewSignup: (id, status) => api.patch(`/admin/users/${id}/approval`, { status }).then((r) => r.data.data),
 };
