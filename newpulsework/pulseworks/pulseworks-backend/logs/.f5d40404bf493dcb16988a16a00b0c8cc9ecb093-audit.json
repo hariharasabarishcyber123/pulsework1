@@ -1,0 +1,15 @@
+{
+    "keep": {
+        "days": true,
+        "amount": 14
+    },
+    "auditLog": "D:\\newpulsework312\\newpulsework\\pulseworks\\pulseworks-backend\\logs\\.f5d40404bf493dcb16988a16a00b0c8cc9ecb093-audit.json",
+    "files": [
+        {
+            "date": 1796855487504,
+            "name": "D:\\newpulsework312\\newpulsework\\pulseworks\\pulseworks-backend\\logs\\application-2026-12-10.log",
+            "hash": "109ddb99433af6ee280804d61b38e2e53bf66f6ac90243b9b0823b7ef74697cd"
+        }
+    ],
+    "hashType": "sha256"
+}
