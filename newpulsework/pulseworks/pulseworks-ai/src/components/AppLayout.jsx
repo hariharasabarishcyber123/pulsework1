@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, ListTodo, PlusCircle, Users, LogOut, Sparkles, UserCog } from 'lucide-react';
+import { LayoutDashboard, ListTodo, PlusCircle, Users, LogOut, Sparkles, UserCog, FileText } from 'lucide-react';
 import SystemBanner from './SystemBanner';
 import Logo from './Logo';
 import Avatar from './Avatar';
@@ -14,6 +14,7 @@ const baseLinks = [
   { to: '/tasks', label: 'Tasks', icon: ListTodo, end: true },
   { to: '/tasks/new', label: 'New Task', icon: PlusCircle },
   { to: '/team', label: 'Team', icon: Users },
+  { to: '/documents', label: 'Documents', icon: FileText },
 ];
 
 export default function AppLayout() {

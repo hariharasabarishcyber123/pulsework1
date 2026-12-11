@@ -4,6 +4,7 @@ const bcrypt = require('bcryptjs');
 const userSchema = new mongoose.Schema(
   {
     fullName: { type: String, required: [true, 'Full name is required'], trim: true, minlength: [2, 'Full name is too short'], maxlength: 80 },
+    tenantId: { type: String, trim: true, index: true, default: function defaultTenant() { return this._id?.toString(); } },
     email: {
       type: String, required: [true, 'Email is required'], unique: true, lowercase: true, trim: true,
       match: [/^\S+@\S+\.\S+$/, 'Please provide a valid email'],

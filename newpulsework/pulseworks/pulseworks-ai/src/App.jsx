@@ -15,6 +15,7 @@ import NotFound from './pages/NotFound';
 import AIPlanner from './pages/AIPlanner';
 import AdminEmployees from './pages/AdminEmployees';
 import AdminUsers from './pages/AdminUsers';
+import DocumentQA from './pages/DocumentQA';
 import { useAuth } from './context/AuthContext';
 
 export default function App() {
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="/team" element={<Team />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/ai/planner" element={<AIPlanner />} />
+          <Route path="/documents" element={<DocumentQA />} />
           <Route element={<ProtectedRoute roles={['admin']} />}>
             <Route path="/admin/employees" element={<AdminEmployees />} />
             <Route path="/admin/users" element={<AdminUsers />} />

@@ -27,5 +27,7 @@ router.use('/auth', requireDb, require('./authRoutes'));
 router.use('/admin', requireDb, require('./adminRoutes'));
 router.use('/notifications', requireDb, require('./notificationRoutes'));
 router.use('/uploads', requireDb, require('./uploadRoutes'));
+router.use('/files', requireDb, require('./documentRoutes'));
+router.use('/document-qa', requireDb, require('./documentRoutes'));
 router.use('/ai', require('./aiRoutes'));
 module.exports = router;

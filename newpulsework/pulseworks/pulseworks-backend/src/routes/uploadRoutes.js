@@ -58,6 +58,7 @@ router.post('/', (req, res, next) => upload.single('file')(req, res, (err) => {
   }
   const file = await File.create({
     owner: req.user._id,
+    tenantId: req.user.tenantId || req.user._id.toString(),
     team: team?._id || null,
     originalName: req.file.originalname,
     mimeType: req.file.mimetype,
