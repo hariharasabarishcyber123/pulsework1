@@ -24,11 +24,10 @@ const userSchema = new mongoose.Schema(
   }
 );
 
-userSchema.pre('save', async function hash(next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre('save', async function hash() {
+  if (!this.isModified('password')) return;
   const cost = Math.max(10, Number(process.env.BCRYPT_COST) || 12);
   this.password = await bcrypt.hash(this.password, cost);
-  next();
 });
 userSchema.methods.comparePassword = function compare(plain) { return bcrypt.compare(plain, this.password); };
 
