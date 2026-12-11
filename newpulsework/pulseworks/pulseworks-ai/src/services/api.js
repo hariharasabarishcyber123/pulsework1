@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { useSyncExternalStore } from 'react';
 
-export const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'http://localhost:5000/api');
+export const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? '/api' : 'https://pulsework-c6gg.onrender.com/api');
 
 const api = axios.create({
   baseURL: API_URL,
